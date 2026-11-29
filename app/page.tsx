@@ -31,12 +31,13 @@ const STRUCTURED = {
       url: SITE.url,
       applicationCategory: "HealthApplication",
       operatingSystem: ["iOS", "Android"],
+      // Free at 0, as search engines read a free app, then Kiron's two plans
       offers: PRICING.plans.map((p) => ({
         "@type": "Offer",
         name: p.name,
         price: price(p.price),
         priceCurrency: "USD",
-        description: `Full app access, ${p.note}`,
+        description: p.summary,
       })),
       featureList: [
         "Today's workout ready, each lift's weight filled in, with a note on how Kiron chose it",
@@ -89,6 +90,7 @@ export default function Home() {
               {HERO.secondary.label}
             </a>
           </div>
+          <p className="hero-free">{HERO.free}</p>
           <p className="hero-story">{HERO.story}</p>
         </div>
         <div className="trio">

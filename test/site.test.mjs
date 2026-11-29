@@ -2,7 +2,7 @@
    words, the glyphs and the screenshots. `npm run build` runs these first. */
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { GLYPHS } from "../components/glyphs.ts";
 import { BEATS, CONNECTIONS, FAQ, GET, HERO, PLACEHOLDERS, PRICING, PROGRAM_COUNT, SITE, STORY, WHY } from "../content/site.ts";
@@ -109,6 +109,68 @@ test("the preview bar counts what's left: every placeholder screenshot, no place
   const shots = [...HERO.shots, ...BEATS.map((b) => b.shot), CONNECTIONS.shot];
   assert.equal(PLACEHOLDERS.screens, shots.filter((s) => s.placeholder).length);
   assert.equal(PLACEHOLDERS.words, 0);
+});
+
+/* Kiron's prices are typed once, in PRICING (content/site.ts). The FAQ is built from them; llms.txt and the posts'
+   content/blog/kiron.json type them too, so this keeps all three in step, the sums included: a price change that misses
+   one fails here. */
+test("the home page, llms.txt and the posts agree on Kiron's prices", () => {
+  const byId = Object.fromEntries(PRICING.plans.map((p) => [p.id, p]));
+  assert.deepEqual(Object.keys(byId), ["free", "monthly", "yearly"]);
+  assert.equal(byId.free.price, "$0");
+  const dollars = (s) => Number(s.replace(/[^0-9.]/g, ""));
+  const money = (n) => `$${n.toFixed(2)}`;
+  const monthly = byId.monthly.price;
+  const yearly = byId.yearly.price;
+  const yearlyPerMonth = money(dollars(yearly) / 12);
+  assert.equal(byId.yearly.note, `about ${yearlyPerMonth} a month`);
+
+  const facts = JSON.parse(readFileSync("content/blog/kiron.json", "utf8"));
+  assert.equal(facts["price-monthly"], `${monthly} a month`);
+  assert.equal(facts["price-annual"], `${yearly} a year`);
+  assert.equal(facts["price-annual-monthly"], `about ${yearlyPerMonth} a month`);
+  assert.equal(facts["price-monthly-yearly"], `${money(dollars(monthly) * 12)} a year`);
+  assert.equal(facts["two-year-cost"], money(dollars(yearly) * 2));
+  assert.equal(facts["cell-two-years"], money(dollars(yearly) * 2));
+  assert.equal(facts["cell-monthly"], monthly);
+  assert.equal(facts["cell-yearly"], yearly);
+  for (const key of ["pricing-sentence", "free-tier-sentence", "cta-sentence"]) {
+    for (const [figure] of facts[key].matchAll(/\$[\d.]+/g)) {
+      assert.ok([monthly, yearly, yearlyPerMonth].includes(figure), `kiron.json's ${key} says ${figure}`);
+    }
+  }
+
+  const llms = readFileSync("public/llms.txt", "utf8");
+  assert.match(llms, new RegExp(`\\*\\*Monthly\\*\\*: \\${monthly} a month`));
+  assert.match(llms, new RegExp(`\\*\\*Yearly\\*\\*: \\${yearly} a year \\(about \\${yearlyPerMonth} a month\\)`));
+  for (const [figure] of llms.matchAll(/\$[\d.]+/g)) {
+    assert.ok([monthly, yearly, yearlyPerMonth].includes(figure), `llms.txt says ${figure}`);
+  }
+  for (const [figure] of JSON.stringify(FAQ).matchAll(/\$[\d.]+/g)) {
+    assert.ok([monthly, yearly].includes(figure), `the FAQ says ${figure}`);
+  }
+});
+
+/* Free went live on 2026-11-28: anyone can download Kiron and train for free. The site says so where people look for a
+   price, and nothing says or implies a subscription is the only way in. */
+test("the site says Kiron is free to start, and never that it needs a subscription", () => {
+  assert.match(HERO.free, /free to start/i);
+  assert.match(GET.lede, /free to start/i);
+  assert.match(SITE.description, /free to start/i);
+  assert.ok(FAQ.some(([q]) => q === "Is Kiron free?"), "the FAQ answers whether Kiron is free");
+  assert.match(readFileSync("public/llms.txt", "utf8"), /free to start/i);
+  // the old site's and the old drafts' words about Kiron; the posts still say, rightly, that some other apps have no
+  // free plan, so this looks only for what was said about Kiron
+  const paidOnly =
+    /subscription unlocks|unlocks programs and logging|start with 7 days free|both plans start with|kiron (?:has|is) no free|no lifetime plan or free version|\}\}, with no free version/i;
+  const words = JSON.stringify({ HERO, WHY, STORY, BEATS, CONNECTIONS, PRICING, GET, FAQ, SITE });
+  assert.doesNotMatch(words, paidOnly);
+  assert.doesNotMatch(readFileSync("public/llms.txt", "utf8"), paidOnly);
+  for (const file of readdirSync("content/blog").filter((f) => f.endsWith(".json"))) {
+    assert.doesNotMatch(readFileSync(`content/blog/${file}`, "utf8"), paidOnly, `content/blog/${file}`);
+  }
+  const facts = JSON.parse(readFileSync("content/blog/kiron.json", "utf8"));
+  assert.match(facts["cell-free-tier"], /^Yes/, "the posts' tables say Kiron has a free plan");
 });
 
 /* How many ready-made programs Kiron has is said on the home page, in llms.txt and in the posts (content/blog/kiron.json,

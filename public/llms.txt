@@ -1,6 +1,6 @@
 # Kiron
 
-> Kiron is a workout app for iPhone, iPad and Android that plans strength and cardio together. Today's workout is ready when you are, with each lift's weight filled in and a note on why, and the plan moves with your week: train on set days or whenever you can, miss a workout and it moves, or make today shorter. Start from one of 44 ready-made programs, design one around your goals, or bring the plan you already follow. Kiron is named for Chiron, the centaur of Greek myth who trained Achilles.
+> Kiron is a workout app for iPhone, iPad and Android that plans strength and cardio together. Today's workout is ready when you are, with each lift's weight filled in and a note on why, and the plan moves with your week: train on set days or whenever you can, miss a workout and it moves, or make today shorter. Start from one of 44 ready-made programs, design one around your goals, or bring the plan you already follow. Kiron is free to start: Free has the programs and the log, and Kiron, the subscription, does the thinking. Kiron is named for Chiron, the centaur of Greek myth who trained Achilles.
 
 ## What Kiron does
 
@@ -47,13 +47,17 @@ Set-by-set logging with each lift's weight filled in, warm-up sets, supersets, n
 
 Kiron uses AI only when someone asks it to design a program or read a plan they bring: their answers, that text or those photos go to Anthropic's Claude, after the person agrees, and the consent can be withdrawn in Settings. Ready-made programs, the weights Kiron picks, logging, recovery and everything else work without AI. Health data is read on the device and isn't stored or sent.
 
-## Pricing
+## Free and Kiron: what each plan has
 
-Free to download. A subscription unlocks programs and logging:
-- **Monthly**: $9.99 a month.
-- **Yearly**: $49.99 a year (about $4.17 a month).
-New subscribers get a 7-day free trial on either plan.
-Prices are in US dollars; the App Store or Google Play shows local prices.
+Kiron is free to download and free to start. "You do the work. Kiron does the thinking."
+
+- **Free** has the programs and the log: any of the 44 ready-made programs, or one built by hand, one program at a time, on set days or Whenever I train, with missed workouts that can move themselves. Set-by-set logging with last time's weights filled in, a starting weight and a note for a lift that's new, the "How did it feel?" check, warm-up sets, supersets, notes, the plate calculator and the rest timer. Every workout, record, streak, badge and goal is kept. History import from Fitbod, Strong and Hevy, saving workouts to Apple Health or Health Connect, share links, and one plan brought in from text or photos.
+- **Kiron**, the subscription, adds what Kiron works out for you: weights that go up when every set is hit (Free shows the step it would make), today's workout made shorter or longer or fit to another gym, swaps for today or for a while, accessories that take turns, the muscle recovery map with other apps' workouts counted, charts for every lift, reports, weekly set targets and body measurements, saved workouts, two programs at once, the program builder, and more plans brought in after the first.
+  - **Monthly**: $9.99 a month.
+  - **Yearly**: $49.99 a year (about $4.17 a month).
+  - New subscribers get a 7-day free trial on either plan.
+
+Prices are in US dollars; the App Store or Google Play shows local prices. Moving between Free and Kiron never deletes anything: every workout, note, record and goal stays.
 
 ## Availability
 

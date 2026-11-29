@@ -61,6 +61,8 @@ export const HERO = {
   // a small line under the buttons: nothing public said where the name comes from before, so the story always
   // comes with this line
   story: "Named for Chiron, who trained Achilles.",
+  // under the buttons, as the app's Welcome screen says it under its own: Free went live on 2026-11-28
+  free: "Free to start.",
   lede:
     "Kiron has today's workout ready, weights included, and moves your plan when your week changes. Strength and " +
     "cardio in one plan: pick a program, design one around your goals, or bring the plan you already follow.",
@@ -301,24 +303,108 @@ export const CONNECTIONS = {
 
 /* ---------- pricing ---------- */
 
+/* Free and Kiron (2026-11-28): anyone can download Kiron and train for free, and Kiron, the subscription, does the
+   thinking. The heading is the line the app's paywall opens with. What each plan holds is the app's own split
+   (src/features/tiers/tiers.ts on release/1.2.0): Free has the programs, the log and everything you do yourself; Kiron
+   adds what Kiron works out for you. Its list is the five value props, in their order, each said as what it adds.
+
+   These are the only prices the site types. The FAQ and the structured data are built from them, and
+   test/site.test.mjs checks llms.txt and the posts' content/blog/kiron.json say the same. */
+
+type Plan = {
+  id: "free" | "monthly" | "yearly";
+  name: string;
+  price: string;
+  per: string;
+  note: string;
+  /** the badge's colour: green for a trial, as the app's paywall draws it */
+  noteTone: "success" | "plain";
+  hand: string | null;
+  stamp?: string;
+  cta: string;
+  /** the chosen card, outlined in red, as the app's paywall chooses the yearly plan */
+  feature: boolean;
+  /** which list the card ticks */
+  list: "free" | "kiron";
+  /** for the structured data's Offer */
+  summary: string;
+};
+
+const PLANS: Plan[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: "$0",
+    per: "",
+    // the app's own words for Free (Settings, Your plan)
+    note: "One program at a time",
+    noteTone: "plain",
+    hand: null,
+    cta: "Start free",
+    feature: false,
+    list: "free",
+    summary: "One program at a time, with every workout logged and kept",
+  },
+  // the app's paywall names them Monthly and Yearly, both with a 7-day free trial for new subscribers
+  {
+    id: "monthly",
+    name: "Kiron Monthly",
+    price: "$9.99",
+    per: "per month",
+    note: "7-day free trial",
+    noteTone: "success",
+    hand: "7 days free",
+    cta: "Start free trial",
+    feature: false,
+    list: "kiron",
+    summary: "Everything in Free, with Kiron's planning; a 7-day free trial for new subscribers",
+  },
+  // the app's paywall badge rounds down the same way: 1 − 49.99 / (9.99 × 12) = 58.3%
+  {
+    id: "yearly",
+    name: "Kiron Yearly",
+    price: "$49.99",
+    per: "per year",
+    note: "about $4.17 a month",
+    noteTone: "plain",
+    hand: null,
+    stamp: "Save 58%",
+    cta: "Start free trial",
+    feature: true,
+    list: "kiron",
+    summary: "Everything in Free, with Kiron's planning, about $4.17 a month; a 7-day free trial for new subscribers",
+  },
+];
+
+const plan = (id: Plan["id"]) => PLANS.find((p) => p.id === id)!;
+/** "$9.99 a month or $49.99 a year", for sentences, from the plans above */
+export const PRICE_LINE = `${plan("monthly").price} a month or ${plan("yearly").price} a year`;
+
 export const PRICING = {
   eyebrow: "Pricing",
-  heading: "Two plans, the same app.",
-  lede: "Both plans start with 7 days free. Cancel anytime in your App Store or Google Play account.",
-  // what a subscription gets you: the five value props, short
-  features: [
-    "Today's workout, with weights picked for you",
-    "A plan that moves with your week",
-    "Strength and cardio in one plan",
-    "The right plan, ready in minutes",
-    "Records, charts and reports",
+  heading: "You do the work. Kiron does the thinking.",
+  lede:
+    "Free has every program and keeps every workout. Kiron moves your weights up, fits each day to your time and " +
+    "gym, and shows your progress, with 7 days free on either plan. Cancel anytime in your App Store or Google Play " +
+    "account.",
+  // what Free has: the programs, the log, and everything you do yourself
+  free: [
+    `Any of the ${PROGRAM_COUNT} programs, or your own`,
+    "Every set logged, every workout kept",
+    "Last time's weights, filled in",
+    "Records, streaks and badges",
+    "Your history from Fitbod, Strong or Hevy",
   ],
-  plans: [
-    // the app's paywall names them Monthly and Yearly, both with a 7-day free trial for new subscribers
-    { name: "Monthly", price: "$9.99", per: "per month", note: "7-day free trial", hand: "7 days free", cta: "Start free trial", feature: false },
-    // the app's paywall badge rounds down the same way: 1 − 49.99 / (9.99 × 12) = 58.3%
-    { name: "Yearly", price: "$49.99", per: "per year", note: "about $4.17 a month", stamp: "Save 58%", hand: null, cta: "Start free trial", feature: true },
+  // what Kiron adds: the five value props, in their order, each as the part Kiron works out for you
+  kironLead: "Everything in Free, plus:",
+  kiron: [
+    "Weights that go up when you've earned them",
+    "Today made to fit your time and gym",
+    "Recovery that counts all your training",
+    "Design a program, or bring any plan",
+    "Charts for every lift, and reports",
   ],
+  plans: PLANS,
   // the store sets the real price, trial and currency; this line stops the page promising otherwise
   finePrint:
     "Prices in US dollars. The free trial is for new subscribers. Your App Store or Google Play account shows the " +
@@ -332,7 +418,7 @@ export const GET = {
   eyebrow: "Get Kiron",
   // the main line's own close
   heading: "Train like a hero.",
-  lede: "Kiron is on iPhone, iPad and Android. Start with 7 days free.",
+  lede: "Kiron is on iPhone, iPad and Android, and free to start.",
   placeholder: false,
 };
 
@@ -352,7 +438,7 @@ export const FAQ: [question: string, answer: string][] = [
     "Can I bring the plan I already follow?",
     "Yes, from a coach, another app, ChatGPT or Claude. Paste the text, or choose up to four photos or screenshots of " +
       "it. Kiron matches each exercise to its library and sets out the sets, reps, rest and phases as a program you " +
-      "can check and edit before you start.",
+      "can check and edit before you start. The first plan you bring is free; more come with a subscription.",
   ],
   [
     "Do I have to train on set days?",
@@ -366,19 +452,22 @@ export const FAQ: [question: string, answer: string][] = [
       "set. One you haven't done for a month or more starts lighter, more so the longer it's been. For one you've " +
       "never done, Kiron works " +
       "from a related lift you have done, or from typical starting numbers for your sex, body weight and age, and " +
-      "leaves a note saying how it got there. After the first set, tell it how the weight felt and it adjusts the rest.",
+      "leaves a note saying how it got there. After the first set, tell it how the weight felt and it adjusts the rest. " +
+      "On Free, a lift you've done before starts from last time's weight, with a line when Kiron would add weight or " +
+      "have you start lighter; with a subscription, it makes those changes for you.",
   ],
   [
     "Can I change a workout without wrecking my program?",
-    "Yes. Make today shorter or longer, train with another gym's equipment, or add core, arms, shoulders, glutes, " +
+    "Yes, with a subscription. Make today shorter or longer, train with another gym's equipment, or add core, arms, " +
+      "shoulders, glutes, " +
       "calves, a cardio finisher or stretching. Those changes are for today only, with Undo. A swap can be for " +
       "today, for a while, or from now on.",
   ],
   [
     "Does Kiron do running and other cardio?",
     "Yes. Runs, rides, swims and rows sit in the same plan as your strength work, logged by time and distance in " +
-      "miles or kilometers. Recovery counts them, and if you turn it on, it also counts workouts other apps save to " +
-      "Apple Health or Health Connect.",
+      "miles or kilometers. With a subscription, recovery counts them too, and if you turn it on, it also counts " +
+      "workouts other apps save to Apple Health or Health Connect.",
   ],
   [
     "Does Kiron work without signal?",
@@ -400,9 +489,19 @@ export const FAQ: [question: string, answer: string][] = [
       "your weights, logging, recovery and everything else work without AI.",
   ],
   [
-    "How much does it cost?",
-    "Kiron is free to download. A subscription unlocks programs and logging: $9.99 a month or $49.99 a year, and new " +
-      "subscribers get 7 days free on either plan. Cancel anytime in your App Store or Google Play account.",
+    "Is Kiron free?",
+    `Yes, to start. Free runs any of the ${PROGRAM_COUNT} ready-made programs, or one you build by hand, one program at ` +
+      "a time, on set days or whenever you train. It logs every set with last time's weights, suggests a weight for a " +
+      "lift that's new to you, and keeps every workout, record, streak and badge. It also brings in your history from " +
+      "Fitbod, Strong or Hevy, and one plan you already follow.",
+  ],
+  [
+    "What does a subscription add?",
+    "Kiron does the thinking: weights that go up when you've earned them, today's workout made shorter, longer or fit " +
+      "to another gym, swaps for today or for a while, recovery that counts your runs and other apps' workouts, " +
+      "charts for every lift, reports and body measurements, two programs at once, programs designed around your " +
+      `goals, and more plans brought in after the first. It's ${PRICE_LINE}, and new subscribers get 7 days free on ` +
+      "either plan. Cancel anytime in your App Store or Google Play account.",
   ],
   ["Why is it called Kiron?", "It's named for Chiron, the centaur of Greek myth who trained Achilles, Jason and Heracles."],
 ];
@@ -414,12 +513,13 @@ export const SITE = {
   url: "https://trykiron.com",
   name: "Kiron",
   title: "Kiron: Workout Plans for Strength and Cardio",
+  // the title says strength and cardio, so the description has room for "free to start" (139 characters)
   description:
-    "Kiron has today's workout ready, weights included, and moves your plan when your week changes. Strength and " +
-    "cardio in one plan, on iPhone, iPad and Android.",
+    "Kiron has today's workout ready, weights included, and moves your plan when your week changes. Free to start, " +
+    "on iPhone, iPad and Android.",
   ogDescription:
     "Know exactly what to do today, with a plan that moves with your week. Pick a program, design one around your " +
-    "goals, or bring the plan you already follow.",
+    "goals, or bring the plan you already follow. Free to start.",
   keywords:
     "workout plan app, workout planner, strength and cardio, strength training app, running training plan, " +
     "hybrid training, gym log, muscle recovery",
