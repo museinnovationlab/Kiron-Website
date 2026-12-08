@@ -33,9 +33,10 @@ Every address the old site answered still answers (`docs/SITEMAP.md`, checked by
 
 ## Words from the old site
 
-Privacy, terms, delete-data and the blog are the old site's words, imported from git by
-`npm run import:legacy` into `content/legacy/*.json` (never hand-edit those). Until the switch, edit the old site's
-HTML on `main`'s side and import again. After the switch, edit the JSON's `body` (it's the page's HTML).
+Privacy, terms, delete-data and the old blog posts were imported once from the old site into `content/legacy/*.json`.
+Since the switch those files are the **source of truth**: edit them directly (`body` is the page's HTML; privacy and
+terms also carry a `date` line to update). `npm run import:legacy` skips any file that already exists and lists what it
+skipped; only `--force` overwrites, and that would throw away every hand edit, so don't use it.
 
 **New posts** need no code: `content/blog/<slug>.json` (the old posts' shape) plus a card in `content/blog/index.json`,
 newest first; Kiron's prices and plans come from `content/blog/kiron.json` as `{{kiron:<key>}}`, and `"draft": true`

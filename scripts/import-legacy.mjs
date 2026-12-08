@@ -8,6 +8,9 @@
      npm run import:legacy               # reads origin/main (git fetch first)
      npm run import:legacy -- <ref>      # any branch, tag or commit that still has the old files
 
+   Since the switch (2026-11-26) content/legacy/*.json is the source: it holds hand edits (the privacy policy, for one),
+   so a file that already exists is SKIPPED, and listed at the end. `--force` overwrites them; only use it on purpose.
+
    Then read `git diff content/legacy`: it is the list of what changed on the old site.
 
    Every old page has the same shape: its words sit in <div class="legal"> between the nav and the footer, and its
@@ -15,13 +18,16 @@
    are what this keeps. Inline style attributes are dropped: the new stylesheet styles the same elements. */
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "content", "legacy");
-const ref = process.argv[2] || "origin/main";
+const args = process.argv.slice(2);
+const force = args.includes("--force");
+const ref = args.find((a) => !a.startsWith("--")) || "origin/main";
+const skipped = [];
 
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 32 << 20 });
 const commit = git("rev-parse", "--short", `${ref}^{commit}`).trim();
@@ -136,6 +142,10 @@ function dedent(s) {
 
 function save(name, data) {
   const file = join(out, `${name}.json`);
+  if (existsSync(file) && !force) {
+    skipped.push(`${name}.json`);
+    return;
+  }
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({ importedFrom: `${ref} (${commit})`, ...data }, null, 2) + "\n");
   console.log(`  ${name}.json`);
@@ -146,4 +156,8 @@ for (const page of ["privacy", "terms", "delete-data"]) save(page, legalPage(`${
 const index = blogIndex("blog/index.html");
 save("blog-index", index);
 for (const { slug } of index.posts) save(`blog/${slug}`, post(`blog/${slug}.html`));
+if (skipped.length) {
+  console.log(`Skipped ${skipped.length} file(s) that already exist (use --force to overwrite):`);
+  for (const f of skipped) console.log(`  ${f}`);
+}
 console.log("Done. `git diff content/legacy` shows what changed since the last import.");
