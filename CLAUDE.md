@@ -10,23 +10,14 @@ npm test         # node --test: the story's beat picker, share reading, the fixe
 npm run build    # runs the tests, then builds
 ```
 
-## Where it lives: two sites until the switch
+## Where it lives
 
-- **trykiron.com is still the OLD site on Netlify**, deployed from `main` of museinnovationlab/Kiron-Website. Netlify
-  limits deploys per month. **Don't push `main`** (nor merge into it) until the switch in `docs/SWITCH.md`, which
-  happens once Kiron 1.2.0 is out in both stores (they release it on approval; no hold).
-- **This site is on Vercel**, project `kiron-website` in the berkeley-labs team ("Tay's projects", Pro). Not connected
-  to Git yet: previews deploy from a checkout with `vercel deploy` (the CLI is signed in). Preview links sit behind
-  Vercel's login. Framework must be Next.js; no `vercel.json` (one with `framework: null` broke Bearing's once).
-- Since 2026-11-18, trykiron.com and www are attached to the Vercel project and a production deployment waits there,
-  unreachable until DNS moves. `kiron-website.vercel.app` redirects to trykiron.com because Vercel's login doesn't
-  cover production addresses: so `vercel deploy --prod` publishes nothing before the switch, but check deployments
-  through a preview (`docs/SWITCH.md`). For Taylor, the newest site is always at
-  https://kiron-website-berkeley-labs.vercel.app (behind Vercel's login). Until the switch it points at the latest
-  preview, so the drafts show: after `vercel deploy`, run `vercel alias set <preview-url>
-  kiron-website-berkeley-labs.vercel.app`. A `vercel deploy --prod` moves it back to production.
-- The branch is local only: GitHub shows no Netlify statuses for any branch, so whether Netlify builds pushed
-  branches couldn't be confirmed. It's pushed on release day, after Netlify's builds are stopped (SWITCH.md §5).
+- **trykiron.com switched to this Vercel site on 2026-11-26.** `main` is what's live. The old Netlify site is retired.
+- The site is the Vercel project `kiron-website` in the berkeley-labs team ("Tay's projects", Pro). It is not connected
+  to Git: a push alone doesn't deploy. To publish, run `vercel deploy --prod` from a clean checkout of `main`
+  (the checkout needs a `.vercel/project.json` link; it is gitignored). Framework must be Next.js; no `vercel.json`
+  (one with `framework: null` broke Bearing's once).
+- Previews: `vercel deploy` from a checkout. Preview links sit behind Vercel's login.
 
 ## The addresses that cannot move
 
