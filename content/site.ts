@@ -484,9 +484,10 @@ export const FAQ: [question: string, answer: string][] = [
   ],
   [
     "Does Kiron use AI?",
-    "Only when you ask it to design a program or read a plan you bring. Then your answers, the text or the photos go " +
-      "to Anthropic's Claude, once you've agreed, and you can withdraw that in Settings. The ready-made programs, " +
-      "your weights, logging, recovery and everything else work without AI.",
+    "Only when you ask it to design a program or read a plan you bring, and only once you've agreed. Then your " +
+      "answers, the text or the photos go to a trusted AI service provider that doesn't train its AI on them, and you " +
+      "can withdraw that in Settings. The ready-made programs, your weights, logging, recovery and everything else " +
+      "work without AI.",
   ],
   [
     "Is Kiron free?",

@@ -45,7 +45,7 @@ Set-by-set logging with each lift's weight filled in, warm-up sets, supersets, n
 
 ## AI and privacy
 
-Kiron uses AI only when someone asks it to design a program or read a plan they bring: their answers, that text or those photos go to Anthropic's Claude, after the person agrees, and the consent can be withdrawn in Settings. Ready-made programs, the weights Kiron picks, logging, recovery and everything else work without AI. Health data is read on the device and isn't stored or sent.
+Kiron uses AI only when someone asks it to design a program or read a plan they bring, and only after the person agrees: their answers, that text or those photos go to a trusted AI service provider that doesn't train its AI on them, and the consent can be withdrawn in Settings. Ready-made programs, the weights Kiron picks, logging, recovery and everything else work without AI. Health data is read on the device and isn't stored or sent.
 
 ## Free and Kiron: what each plan has
 
